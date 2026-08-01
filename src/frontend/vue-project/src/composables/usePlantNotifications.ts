@@ -6,7 +6,6 @@ import { usePlantStore } from '@/stores/plantStore'
 
 import { PlantNotificationService } from '@/services/PlantNotificationService'
 
-
 export function usePlantNotifications() {
   const store = usePlantStore()
 

@@ -2,7 +2,6 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { fetchWeatherApi } from 'openmeteo'
 
-
 export const useWeatherStore = defineStore('weather', () => {
   const params = {
     latitude: 47.4641,
@@ -234,7 +233,7 @@ export const useWeatherStore = defineStore('weather', () => {
           `\nCurrent wind_gusts_10m: ${weatherData.current.wind_gusts_10m}`,
         )
         temperature.value = weatherData.current.temperature_2m.toFixed(1)
-        description.value ='k'
+        description.value = 'k'
         humidity.value = weatherData.current.relative_humidity_2m.toFixed(1)
         console.log('\nHourly data:\n', weatherData.hourly)
         console.log('\nDaily data:\n', weatherData.daily)
@@ -243,8 +242,6 @@ export const useWeatherStore = defineStore('weather', () => {
       error.value = 'Wetterdaten konnten nicht geladen werden.'
       console.error('Failed to fetch weather data:', err)
     } finally {
-
-
       loading.value = false
     }
   }

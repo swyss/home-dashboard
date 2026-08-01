@@ -7,7 +7,6 @@ import { useNotificationStore } from '@/stores/notificationStore'
 
 const store = useNotificationStore()
 
-
 const color = computed(() => {
   switch (store.current?.type) {
     case 'success':

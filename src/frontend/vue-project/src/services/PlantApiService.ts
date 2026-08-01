@@ -1,5 +1,7 @@
 // services/PlantApiService.ts
 
+import type { Plant } from '@/stores/plantStore.ts'
+
 export interface OpenFarmPlant {
   id: number
 
@@ -189,7 +191,7 @@ export class PlantApiService {
   // update complete inventory
   //--------------------------------------------------------------
 
-  static async updateInventory(plants: any[]) {
+  static async updateInventory(plants: Plant[]) {
     for (const plant of plants) {
       if (!plant.apiLookup) {
         continue

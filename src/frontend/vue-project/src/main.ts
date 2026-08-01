@@ -17,22 +17,14 @@ app.use(router)
 
 app.mount('#app')
 
-// 
+//
 
-PlantInventoryLoader
+PlantInventoryLoader.loadIntoStore()
 
-  .loadIntoStore()
-
-  .catch(error => {
-
-
+  .catch((error) => {
     console.error(
-
       'Plant inventory loading failed',
 
-      error
-
+      error,
     )
-
-
   })

@@ -38,7 +38,6 @@ onMounted(async () => {
     () => {
       PlantNotificationService.checkDailyReminder(plantStore.inventory)
 
-
       PlantNotificationService.checkOverdue(plantStore.inventory)
     },
     60 * 60 * 1000,

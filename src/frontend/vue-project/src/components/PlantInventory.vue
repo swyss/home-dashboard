@@ -3,7 +3,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { usePlantStore } from '@/stores/plantStore'
+import { type Plant, usePlantStore } from '@/stores/plantStore'
 
 import { PlantWateringService } from '@/services/PlantWateringService'
 
@@ -39,11 +39,11 @@ function openWaterDialog(id: string) {
   dialog.value = true
 }
 
-function colorForPlant(plant: any) {
+function colorForPlant(plant: Plant) {
   return PlantWateringService.getStatus(plant).state === 'overdue' ? 'error' : undefined
 }
 
-function statusText(plant: any) {
+function statusText(plant: Plant) {
   return PlantWateringService.getStatus(plant).label
 }
 </script>

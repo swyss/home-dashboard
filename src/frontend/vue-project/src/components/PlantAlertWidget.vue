@@ -3,7 +3,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-
 import { usePlantStore } from '@/stores/plantStore'
 
 import { PlantWateringService } from '@/services/PlantWateringService'

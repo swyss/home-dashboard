@@ -1,7 +1,6 @@
 # plantInventory.yaml
 
 plants:
-
   - id: monstera_deliciosa
     name: Monstera Deliciosa
     species: Monstera deliciosa
@@ -195,7 +194,6 @@ plants:
         amount: 300
 
 settings:
-
   overdueDays: 2
 
   upcomingDays: 2
@@ -212,7 +210,7 @@ settings:
     cacheDays: 30
 
 colors:
-  overdue: "#e53935"
-  today: "#fb8c00"
-  upcoming: "#43a047"
-  future: "#90a4ae"
+  overdue: '#e53935'
+  today: '#fb8c00'
+  upcoming: '#43a047'
+  future: '#90a4ae'

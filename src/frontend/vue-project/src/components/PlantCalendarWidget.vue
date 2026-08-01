@@ -80,7 +80,6 @@ function todayText() {
         <br />
 
         Übersicht: 2 Tage zurück bis 2 Tage voraus
-
       </v-alert>
 
       <v-list lines="two">

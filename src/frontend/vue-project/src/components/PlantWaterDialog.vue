@@ -3,7 +3,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 
-import { usePlantStore } from '@/stores/plantStore'
+import { type Plant, usePlantStore } from '@/stores/plantStore'
 
 const props = defineProps<{
   modelValue: boolean
@@ -20,9 +20,7 @@ const plantStore = usePlantStore()
 const amount = ref(0)
 
 const note = ref('')
-
-const plant = ref<any>(null)
-
+const plant = ref<Plant | undefined>(undefined)
 watch(
   () => props.modelValue,
 
@@ -88,7 +86,6 @@ function confirmWatering() {
           <v-text-field v-model.number="amount" type="number" label="Wassermenge ml" suffix="ml" />
 
           <v-textarea v-model="note" label="Notiz" rows="3" />
-
         </div>
       </v-card-text>
 
