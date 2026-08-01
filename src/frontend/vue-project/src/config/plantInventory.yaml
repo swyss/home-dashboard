@@ -1,0 +1,218 @@
+# plantInventory.yaml
+
+plants:
+
+  - id: monstera_deliciosa
+    name: Monstera Deliciosa
+    species: Monstera deliciosa
+    room: Wohnzimmer
+    location: Fenster links
+
+    image: monstera.png
+
+    intervalDays: 7
+    waterAmountMl: 350
+
+    apiLookup: true
+
+    notes: |
+      Nicht im Wasser stehen lassen.
+
+    created: 2026-08-01
+
+    lastWatered: 2026-07-28
+    nextWatering: 2026-08-04
+
+    history:
+      - date: 2026-07-28
+        amount: 350
+      - date: 2026-07-21
+        amount: 350
+      - date: 2026-07-14
+        amount: 350
+
+  - id: ficus_benjamina
+    name: Ficus Benjamina
+    species: Ficus benjamina
+    room: Wohnzimmer
+    location: Fenster rechts
+
+    image: ficus.png
+
+    intervalDays: 10
+    waterAmountMl: 500
+
+    apiLookup: true
+
+    created: 2026-08-01
+
+    lastWatered: 2026-07-24
+    nextWatering: 2026-08-03
+
+    history:
+      - date: 2026-07-24
+        amount: 500
+      - date: 2026-07-14
+        amount: 500
+
+  - id: aloe_vera
+    name: Aloe Vera
+    species: Aloe vera
+    room: Küche
+    location: Fenster
+
+    image: aloe.png
+
+    intervalDays: 21
+    waterAmountMl: 180
+
+    apiLookup: true
+
+    created: 2026-08-01
+
+    lastWatered: 2026-07-20
+    nextWatering: 2026-08-10
+
+    history:
+      - date: 2026-07-20
+        amount: 180
+
+  - id: orchidee
+    name: Orchidee
+    species: Phalaenopsis
+    room: Schlafzimmer
+    location: Fenster
+
+    image: orchid.png
+
+    intervalDays: 8
+    waterAmountMl: 150
+
+    apiLookup: true
+
+    created: 2026-08-01
+
+    lastWatered: 2026-07-29
+    nextWatering: 2026-08-06
+
+    history:
+      - date: 2026-07-29
+        amount: 150
+      - date: 2026-07-21
+        amount: 150
+
+  - id: zamioculcas
+    name: Glücksfeder
+    species: Zamioculcas zamiifolia
+    room: Büro
+    location: Regal
+
+    image: zzplant.png
+
+    intervalDays: 18
+    waterAmountMl: 250
+
+    apiLookup: true
+
+    created: 2026-08-01
+
+    lastWatered: 2026-07-22
+    nextWatering: 2026-08-09
+
+    history:
+      - date: 2026-07-22
+        amount: 250
+
+  - id: spathiphyllum
+    name: Einblatt
+    species: Spathiphyllum
+
+    room: Wohnzimmer
+    location: Sideboard
+
+    image: peace_lily.png
+
+    intervalDays: 5
+    waterAmountMl: 300
+
+    apiLookup: true
+
+    created: 2026-08-01
+
+    lastWatered: 2026-07-30
+    nextWatering: 2026-08-04
+
+    history:
+      - date: 2026-07-30
+        amount: 300
+      - date: 2026-07-25
+        amount: 300
+
+  - id: yucca
+    name: Yucca Palme
+    species: Yucca elephantipes
+
+    room: Büro
+    location: Eingang
+
+    image: yucca.png
+
+    intervalDays: 14
+    waterAmountMl: 450
+
+    apiLookup: true
+
+    created: 2026-08-01
+
+    lastWatered: 2026-07-18
+    nextWatering: 2026-08-01
+
+    history:
+      - date: 2026-07-18
+        amount: 450
+
+  - id: drachenbaum
+    name: Drachenbaum
+    species: Dracaena fragrans
+
+    room: Flur
+    location: Eingang
+
+    image: dracaena.png
+
+    intervalDays: 9
+    waterAmountMl: 300
+
+    apiLookup: true
+
+    created: 2026-08-01
+
+    lastWatered: 2026-07-26
+    nextWatering: 2026-08-04
+
+    history:
+      - date: 2026-07-26
+        amount: 300
+
+settings:
+
+  overdueDays: 2
+
+  upcomingDays: 2
+
+  reminderHour: 08
+  reminderMinute: 00
+
+  notifications: true
+
+  autoUpdateIntervals: true
+
+  api:
+    provider: openfarm
+    cacheDays: 30
+
+colors:
+  overdue: "#e53935"
+  today: "#fb8c00"
+  upcoming: "#43a047"
+  future: "#90a4ae"

@@ -5,6 +5,7 @@ import { restorePersistedTheme, type ThemeName } from '@/layout/composables/layo
 import AppFooter from './AppFooter.vue'
 import AppSidebar from './AppSidebar.vue'
 import AppTopbar from './AppTopbar.vue'
+import AppSnackbar from '@/components/AppSnackbar.vue'
 
 const theme = useTheme()
 
@@ -25,6 +26,7 @@ onMounted(() => {
     <v-main>
       <v-container fluid class="pa-6">
         <router-view />
+        <AppSnackbar />
       </v-container>
     </v-main>
 
