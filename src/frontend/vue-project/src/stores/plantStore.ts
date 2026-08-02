@@ -1,226 +1,116 @@
 // stores/plantStore.ts
 
 import { defineStore } from 'pinia'
-import { PlantPersistence } from './plantPersistence'
+import { computed, ref } from 'vue'
 
-export interface PlantHistory {
-  date: string
-  amount: number
+import { PlantApiService, type Plant, type PlantOccurrence } from '@/services/PlantApiService'
+import { fromLocalIso, toLocalIso } from '@/utils/dateUtils'
+
+// ---------------------------------------------------------------------------
+// Watering status derived from a plant's nextWatering date
+// ---------------------------------------------------------------------------
+
+export type WateringState = 'overdue' | 'today' | 'upcoming' | 'future'
+
+export interface WateringStatus {
+  state: WateringState
+  days: number
+  label: string
 }
 
-export interface Plant {
-  id: string
-
-  name: string
-
-  species: string
-
-  room: string
-
-  location: string
-
-  image: string
-
-  intervalDays: number
-
-  waterAmountMl: number
-
-  apiLookup: boolean
-
-  created: string
-
-  notes?: string
-
-  lastWatered: string
-
-  nextWatering: string
-
-  history: PlantHistory[]
+function daysUntil(iso: string): number {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const target = fromLocalIso(iso)
+  return Math.floor((target.getTime() - today.getTime()) / 86_400_000)
 }
 
-export interface PlantSettings {
-  overdueDays: number
-
-  upcomingDays: number
-
-  reminderHour: number
-
-  reminderMinute: number
-
-  notifications: boolean
-
-  autoUpdateIntervals: boolean
+export function wateringStatus(plant: Plant): WateringStatus {
+  const days = daysUntil(plant.nextWatering)
+  if (days < 0) return { state: 'overdue', days, label: `${Math.abs(days)} Tage überfällig` }
+  if (days === 0) return { state: 'today', days, label: 'Heute giessen' }
+  if (days <= 2) return { state: 'upcoming', days, label: `In ${days} Tagen giessen` }
+  return { state: 'future', days, label: `In ${days} Tagen` }
 }
 
-export interface PlantState {
-  plants: Plant[]
+// ---------------------------------------------------------------------------
+// Plant store backed by the FastAPI backend
+// ---------------------------------------------------------------------------
 
-  settings: PlantSettings
+export const usePlantStore = defineStore('plants', () => {
+  const plants = ref<Plant[]>([])
+  const occurrences = ref<PlantOccurrence[]>([])
+  const loading = ref(false)
 
-  loaded: boolean
-}
+  const totalPlants = computed(() => plants.value.length)
 
-function addDays(date: Date, days: number): Date {
-  const d = new Date(date)
+  const sortedPlants = computed(() =>
+    [...plants.value].sort((a, b) => a.nextWatering.localeCompare(b.nextWatering)),
+  )
 
-  d.setDate(d.getDate() + days)
+  const alerts = computed(() =>
+    plants.value
+      .map((plant) => ({ plant, status: wateringStatus(plant) }))
+      .filter((x) => x.status.state !== 'future'),
+  )
 
-  return d
-}
+  async function fetchPlants(): Promise<void> {
+    loading.value = true
+    try {
+      plants.value = await PlantApiService.getAll()
+    } finally {
+      loading.value = false
+    }
+  }
 
-function formatDate(date: Date): string {
-  return date.toISOString().substring(0, 10)
-}
+  async function fetchOccurrences(start: string, end: string): Promise<void> {
+    occurrences.value = await PlantApiService.getOccurrences(start, end)
+  }
 
-function diffDays(date: string): number {
-  const now = new Date()
+  async function createPlant(plant: Plant): Promise<void> {
+    await PlantApiService.create(plant)
+    await fetchPlants()
+  }
 
-  now.setHours(0, 0, 0, 0)
+  async function updatePlant(id: string, plant: Plant): Promise<void> {
+    await PlantApiService.update(id, plant)
+    await fetchPlants()
+  }
 
-  const d = new Date(date)
+  async function removePlant(id: string): Promise<void> {
+    await PlantApiService.remove(id)
+    await fetchPlants()
+  }
 
-  d.setHours(0, 0, 0, 0)
+  async function waterPlant(id: string, amount?: number): Promise<void> {
+    await PlantApiService.water(id, amount)
+    await fetchPlants()
+  }
 
-  return Math.floor((d.getTime() - now.getTime()) / 86400000)
-}
+  function getPlant(id: string): Plant | undefined {
+    return plants.value.find((p) => p.id === id)
+  }
 
-export const usePlantStore = defineStore('plants', {
-  state: (): PlantState => ({
-    plants: [],
+  // Occurrences filtered to a single local ISO day
+  function occurrencesForDay(iso: string): PlantOccurrence[] {
+    return occurrences.value.filter((o) => o.date === iso)
+  }
 
-    loaded: false,
-
-    settings: {
-      overdueDays: 2,
-
-      upcomingDays: 2,
-
-      reminderHour: 8,
-
-      reminderMinute: 0,
-
-      notifications: true,
-
-      autoUpdateIntervals: true,
-    },
-  }),
-
-  getters: {
-    inventory: (state) => state.plants,
-
-    totalPlants: (state) => state.plants.length,
-
-    overduePlants: (state) => state.plants.filter((p) => diffDays(p.nextWatering) < 0),
-
-    todayPlants: (state) => state.plants.filter((p) => diffDays(p.nextWatering) === 0),
-
-    upcomingPlants: (state) =>
-      state.plants.filter((p) => {
-        const d = diffDays(p.nextWatering)
-
-        return d > 0 && d <= state.settings.upcomingDays
-      }),
-
-    nextWeekPlants: (state) =>
-      state.plants.filter((p) => {
-        const d = diffDays(p.nextWatering)
-
-        return d > state.settings.upcomingDays && d <= 7
-      }),
-
-    sortedPlants: (state) =>
-      [...state.plants].sort((a, b) => a.nextWatering.localeCompare(b.nextWatering)),
-  },
-
-  actions: {
-    loadInventory(plants: Plant[]) {
-      this.plants = plants
-
-      this.loaded = true
-    },
-
-    updateSettings(settings: Partial<PlantSettings>) {
-      this.settings = {
-        ...this.settings,
-
-        ...settings,
-      }
-    },
-    postponePlant(id: string, days = 1) {
-      const plant = this.plants.find((x) => x.id === id)
-
-      if (!plant) return
-
-      const next = addDays(new Date(plant.nextWatering), days)
-
-      plant.nextWatering = formatDate(next)
-    },
-
-    addPlant(plant: Plant) {
-      this.plants.push(plant)
-    },
-
-    removePlant(id: string) {
-      this.plants = this.plants.filter((x) => x.id !== id)
-    },
-
-    updatePlant(updated: Plant) {
-      const index = this.plants.findIndex((x) => x.id === updated.id)
-
-      if (index >= 0) {
-        this.plants[index] = updated
-      }
-    },
-
-    getPlant(id: string): Plant | undefined {
-      return this.plants.find((x) => x.id === id)
-    },
-    loadPersistedData() {
-      const plants = PlantPersistence.load()
-
-      if (plants) {
-        this.plants = plants
-      }
-    },
-
-    persist() {
-      PlantPersistence.save(this.plants)
-    },
-
-    waterPlant(id: string) {
-      const plant = this.plants.find((x) => x.id === id)
-
-      if (!plant) {
-        return
-      }
-
-      const today = new Date()
-
-      const date = today
-
-        .toISOString()
-
-        .substring(0, 10)
-
-      plant.lastWatered = date
-
-      const next = new Date(today)
-
-      next.setDate(next.getDate() + plant.intervalDays)
-
-      plant.nextWatering = next
-
-        .toISOString()
-
-        .substring(0, 10)
-
-      plant.history.unshift({
-        date,
-
-        amount: plant.waterAmountMl,
-      })
-
-      this.persist()
-    },
-  },
+  return {
+    plants,
+    occurrences,
+    loading,
+    totalPlants,
+    sortedPlants,
+    alerts,
+    fetchPlants,
+    fetchOccurrences,
+    createPlant,
+    updatePlant,
+    removePlant,
+    waterPlant,
+    getPlant,
+    occurrencesForDay,
+    toLocalIso,
+  }
 })

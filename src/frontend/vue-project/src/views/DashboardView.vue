@@ -1,31 +1,35 @@
 <script setup lang="ts">
 import DigitalClock from '@/components/DigitalClock.vue'
 import WeatherComponent from '@/components/WeatherComponent.vue'
-import PlantWaterPlanner from '@/components/PlantWaterPlanner.vue'
 import PlantAlertWidget from '@/components/PlantAlertWidget.vue'
+import DashboardTaskCard from '@/components/DashboardTaskCard.vue'
+import DashboardWeekCard from '@/components/DashboardWeekCard.vue'
 </script>
 
 <template>
-  <div>
-    <v-row>
-      <v-col cols="12" md="4">
-        <v-card elevation="3" rounded="lg" class="pa-6">
-          <DigitalClock />
-        </v-card>
-      </v-col>
-
-      <v-col cols="12" md="4">
-        <v-card elevation="3" rounded="lg" class="pa-6">
-          <WeatherComponent />
-        </v-card>
-      </v-col>
-
-      <v-col cols="12" md="4">
-        <PlantWaterPlanner />
-      </v-col>
-      <v-card elevation="3" rounded="lg" class="pa-6">
-        <PlantAlertWidget />
+  <v-row>
+    <v-col cols="12" md="4">
+      <v-card class="pa-6 h-100">
+        <DigitalClock />
       </v-card>
-    </v-row>
-  </div>
+    </v-col>
+
+    <v-col cols="12" md="4">
+      <v-card class="pa-2 h-100">
+        <WeatherComponent />
+      </v-card>
+    </v-col>
+
+    <v-col cols="12" md="4">
+      <PlantAlertWidget />
+    </v-col>
+
+    <v-col cols="12" md="8">
+      <DashboardWeekCard />
+    </v-col>
+
+    <v-col cols="12" md="4">
+      <DashboardTaskCard />
+    </v-col>
+  </v-row>
 </template>

@@ -1,0 +1,62 @@
+# Python
+
+__pycache__/
+
+*.py[cod]
+
+
+# Virtual environments
+
+.venv/
+
+venv/
+
+
+# Poetry
+
+poetry.toml
+
+
+# Environment
+
+.env
+
+
+# IDE
+
+.idea/
+
+.vscode/
+
+
+# Runtime data
+
+data/storage/
+
+data/logs/
+
+
+# Database
+
+*.db
+
+*.dat
+
+*.bak
+
+*.dir
+
+
+# Parquet runtime data
+
+*.parquet
+
+
+# Test
+
+.pytest_cache/
+
+
+# Ruff
+
+.ruff_cache/

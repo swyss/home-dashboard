@@ -1,15 +1,14 @@
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 
-import { createVuetify } from 'vuetify'
+import { createVuetify, type ThemeDefinition } from 'vuetify'
 import { aliases, mdi } from 'vuetify/iconsets/mdi'
-import type { ThemeDefinition } from 'vuetify'
 
 // ---------------------------------------------------------------------------
 // Theme definitions
 // ---------------------------------------------------------------------------
 
-const otLightTheme: ThemeDefinition = {
+const lightTheme: ThemeDefinition = {
   dark: false,
   colors: {
     background: '#f8fafc',
@@ -25,7 +24,7 @@ const otLightTheme: ThemeDefinition = {
   },
 }
 
-const otDarkTheme: ThemeDefinition = {
+const darkTheme: ThemeDefinition = {
   dark: true,
   colors: {
     background: '#09090b',
@@ -42,16 +41,13 @@ const otDarkTheme: ThemeDefinition = {
 }
 
 // ---------------------------------------------------------------------------
-// Plugin instance
+// Plugin instance with global component defaults
 // ---------------------------------------------------------------------------
 
 export default createVuetify({
   theme: {
     defaultTheme: 'otLight',
-    themes: {
-      otLight: otLightTheme,
-      otDark: otDarkTheme,
-    },
+    themes: { otLight: lightTheme, otDark: darkTheme },
   },
   icons: {
     defaultSet: 'mdi',
@@ -59,11 +55,10 @@ export default createVuetify({
     sets: { mdi },
   },
   defaults: {
-    VBtn: {
-      variant: 'text',
-    },
-    VCard: {
-      elevation: 1,
-    },
+    VCard: { rounded: 'lg', elevation: 2 },
+    VBtn: { variant: 'text' },
+    VTextField: { variant: 'outlined', density: 'comfortable', hideDetails: 'auto' },
+    VSelect: { variant: 'outlined', density: 'comfortable', hideDetails: 'auto' },
+    VTextarea: { variant: 'outlined', density: 'comfortable', hideDetails: 'auto' },
   },
 })

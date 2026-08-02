@@ -1,213 +1,55 @@
 // services/PlantApiService.ts
 
-import type { Plant } from '@/stores/plantStore.ts'
+import { ApiClient } from './ApiClient'
 
-export interface OpenFarmPlant {
-  id: number
+// ---------------------------------------------------------------------------
+// Plant API types mirroring the backend models
+// ---------------------------------------------------------------------------
 
-  type: string
-
-  attributes: {
-    name: string
-
-    description: string
-
-    sun_requirements: string
-
-    sowing_method: string
-
-    spread: number | null
-
-    height: number | null
-
-    row_spacing: number | null
-  }
+export interface PlantHistory {
+  date: string
+  amount: number
 }
 
-export interface PlantCareInfo {
+export interface Plant {
+  id: string
+  name: string
+  species: string
+  room: string
+  location: string
   intervalDays: number
-
   waterAmountMl: number
-
-  source: string
+  color: string
+  lastWatered: string
+  nextWatering: string
+  history: PlantHistory[]
 }
 
-export class PlantApiService {
-  private static readonly BASE_URL = 'https://openfarm.cc/api/v1'
+export interface PlantOccurrence {
+  plantId: string
+  name: string
+  color: string
+  date: string
+  amountMl: number
+  done: boolean
+}
 
-  private static readonly CACHE_DAYS = 30
+// ---------------------------------------------------------------------------
+// Plant API service
+// ---------------------------------------------------------------------------
 
-  static async getCareInformation(
-    species: string,
+export const PlantApiService = {
+  getAll: () => ApiClient.get<Plant[]>('/plants'),
 
-    fallbackInterval: number,
+  create: (plant: Plant) => ApiClient.post<Plant>('/plants', plant),
 
-    fallbackAmount: number,
-  ): Promise<PlantCareInfo> {
-    const cacheKey = `plantcare_${species}`
+  update: (id: string, plant: Plant) => ApiClient.put<Plant>(`/plants/${id}`, plant),
 
-    const cached = this.readCache(cacheKey)
+  remove: (id: string) => ApiClient.del<void>(`/plants/${id}`),
 
-    if (cached) {
-      return cached
-    }
+  water: (id: string, amount?: number) =>
+    ApiClient.post<Plant>(`/plants/${id}/water${amount != null ? `?amount=${amount}` : ''}`),
 
-    try {
-      const response = await fetch(`${this.BASE_URL}/crops/?filter=${encodeURIComponent(species)}`)
-
-      if (!response.ok) {
-        throw new Error()
-      }
-
-      const json = await response.json()
-
-      const crop = json.data?.[0]
-
-      if (!crop) {
-        return {
-          intervalDays: fallbackInterval,
-
-          waterAmountMl: fallbackAmount,
-
-          source: 'yaml',
-        }
-      }
-
-      const care = this.estimateWatering(crop)
-
-      this.writeCache(cacheKey, care)
-
-      return care
-    } catch {
-      return {
-        intervalDays: fallbackInterval,
-
-        waterAmountMl: fallbackAmount,
-
-        source: 'yaml',
-      }
-    }
-  }
-
-  private static estimateWatering(crop: OpenFarmPlant): PlantCareInfo {
-    const description = (crop.attributes.description ?? '').toLowerCase()
-
-    let interval = 7
-
-    let amount = 300
-
-    //----------------------------------------------------------
-    // estimation based on OpenFarm text
-    //----------------------------------------------------------
-
-    if (description.includes('dry') || description.includes('drought')) {
-      interval = 14
-
-      amount = 250
-    }
-
-    if (description.includes('moist') || description.includes('humid')) {
-      interval = 4
-
-      amount = 350
-    }
-
-    if (description.includes('tropical')) {
-      interval = 5
-
-      amount = 350
-    }
-
-    if (description.includes('succulent')) {
-      interval = 21
-
-      amount = 150
-    }
-
-    if (description.includes('cactus')) {
-      interval = 28
-
-      amount = 120
-    }
-
-    return {
-      intervalDays: interval,
-
-      waterAmountMl: amount,
-
-      source: 'openfarm',
-    }
-  }
-
-  //--------------------------------------------------------------
-  // cache
-  //--------------------------------------------------------------
-
-  private static readCache(key: string): PlantCareInfo | null {
-    const value = localStorage.getItem(key)
-
-    if (!value) {
-      return null
-    }
-
-    try {
-      const parsed = JSON.parse(value)
-
-      const expires = new Date(parsed.expires)
-
-      if (expires < new Date()) {
-        localStorage.removeItem(key)
-
-        return null
-      }
-
-      return parsed.data
-    } catch {
-      return null
-    }
-  }
-
-  private static writeCache(
-    key: string,
-
-    data: PlantCareInfo,
-  ) {
-    const expires = new Date()
-
-    expires.setDate(expires.getDate() + this.CACHE_DAYS)
-
-    localStorage.setItem(
-      key,
-
-      JSON.stringify({
-        expires,
-
-        data,
-      }),
-    )
-  }
-
-  //--------------------------------------------------------------
-  // update complete inventory
-  //--------------------------------------------------------------
-
-  static async updateInventory(plants: Plant[]) {
-    for (const plant of plants) {
-      if (!plant.apiLookup) {
-        continue
-      }
-
-      const care = await this.getCareInformation(
-        plant.species,
-
-        plant.intervalDays,
-
-        plant.waterAmountMl,
-      )
-
-      plant.intervalDays = care.intervalDays
-
-      plant.waterAmountMl = care.waterAmountMl
-    }
-  }
+  getOccurrences: (start: string, end: string) =>
+    ApiClient.get<PlantOccurrence[]>(`/plants/occurrences?start=${start}&end=${end}`),
 }

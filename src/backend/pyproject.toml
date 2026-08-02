@@ -1,0 +1,50 @@
+[tool.poetry]
+name = "home-dashboard-backend"
+version = "1.0.0"
+description = "FastAPI backend for Home Dashboard"
+authors = ["Developer"]
+readme = "README.md"
+packages = [{ include = "app" }]
+
+# ---------------------------------------------------------------------------
+# Runtime dependencies (Python 3.14 compatible, no native build required)
+# ---------------------------------------------------------------------------
+[tool.poetry.dependencies]
+python = "^3.14"
+fastapi = "^0.115.0"
+uvicorn = { extras = ["standard"], version = "^0.34.0" }
+gunicorn = "^23.0.0"
+pydantic = "^2.11.0"
+pydantic-settings = "^2.7.0"
+loguru = "^0.7.3"
+psutil = "^7.0.0"
+python-dotenv = "^1.1.0"
+httpx = "^0.28.0"
+pandas = "^2.2.0"
+fastparquet = "^2024.11.0"
+
+# ---------------------------------------------------------------------------
+# Development dependencies
+# ---------------------------------------------------------------------------
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.25.0"
+ruff = "^0.9.0"
+mypy = "^1.14.0"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+exclude = [".venv", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+ignore_missing_imports = true
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
